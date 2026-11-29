@@ -344,3 +344,5 @@ body.listen-open{overflow:hidden}
 #listen-player .ls-fav{position:absolute;top:8px;right:8px;width:40px;height:40px}
 /* No one-character last line (「ま／す」): browsers that support it balance the last lines of running text (owner request 2026-11-29). */
 p,li,dd,dt,blockquote,figcaption,summary,td,th,h1,h2,h3,h4,h5,.lesson-copy,.w-row-meaning,.w-example-ja{text-wrap:pretty}
+.nobr{white-space:nowrap}
+.jwrap{word-break:keep-all;overflow-wrap:anywhere}
