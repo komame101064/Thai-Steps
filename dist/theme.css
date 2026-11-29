@@ -329,3 +329,9 @@ body.listen-open{overflow:hidden}
 #listen-player .ls-opt{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--t-line);background:var(--t-bg);color:var(--t-text);font-size:13px;cursor:pointer}
 #listen-player .ls-opt.on{background:var(--t-green);border-color:var(--t-green);color:#fff;font-weight:700}
 #listen-player .ls-note{margin:0;font-size:13px;line-height:1.7;color:var(--t-sub)}
+#listen-player .ls-ex{margin-top:10px;padding-top:10px;border-top:1px dashed var(--t-line);text-align:left}
+#listen-player .ls-ex p{margin:0}
+#listen-player .ls-ex-th{font-size:17px;color:var(--t-ink);line-height:1.6}
+#listen-player .ls-ex-ro{font-size:14px;font-weight:700;color:var(--t-green)}
+#listen-player .ls-ex-ja{font-size:14px;color:var(--t-text);margin-top:2px}
+#listen-player .ls-ex-th.is-on,#listen-player .ls-ex-ja.is-on{color:var(--t-green);font-weight:700}
