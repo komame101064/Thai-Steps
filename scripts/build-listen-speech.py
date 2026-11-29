@@ -20,6 +20,8 @@ BASE={'私':'わたし','何':'なに','方':'かた','人':'ひと','一人':'�
       '明後日':'あさって','一昨日':'おととい','今年':'ことし','今朝':'けさ','上手':'じょうず','下手':'へた','部屋':'へや','時計':'とけい','果物':'くだもの',
       '眼鏡':'めがね','風邪':'かぜ','田舎':'いなか','美味しい':'おいしい','可愛い':'かわいい','面白い':'おもしろい','お土産':'おみやげ','土産':'みやげ','人々':'ひとびと'}
 TERMS={**BASE,**FIX}
+# A term read two ways by meaning (時 じ/とき, 間 あいだ/ま…): the whole spoken gloss for that word id (scripts/listen-speech/by-id.json).
+BY_ID=json.loads((P/'scripts/listen-speech/by-id.json').read_text())
 def hira(s):return ''.join(chr(ord(c)-0x60) if 'ァ'<=c<='ヶ' else c for c in s)
 def clean(ja):
     # Same text the player speaks (listenJa in dist/listen.js).
@@ -42,6 +44,7 @@ def main():
         for w in json.loads((P/'dist'/n).read_text()):
             ms=[m for m in w['meanings'] if not m.get('isSlang')] or w['meanings']
             t=clean(ms[0]['ja'])
+            if w['id'] in BY_ID:out[w['id']]=BY_ID[w['id']];continue
             if KANJI.search(t):
                 r=speak(t)
                 if r!=t:out[w['id']]=r
