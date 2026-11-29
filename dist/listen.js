@@ -20,16 +20,20 @@ function listenSilence(){const n=8000,b=new ArrayBuffer(44+n),d=new DataView(b),
 function startListen(){if(typeof bankStatus==='undefined'||bankStatus!=='ready')return;const ws=(wordQuery&&wordQuery.trim()?[]:selectedWords()).filter(w=>w.meanings&&w.meanings[0]);
  if(!ws.length){toast('聞き流す語がありません。範囲や絞り込みを変えてください。');return}
  if(!('speechSynthesis'in window)){toast('このブラウザは音声再生に対応していません。ChromeやSafariで開いてください。');return}
- stopListen(true);loadVoices();
- listenS={ids:ws.map(w=>w.id),order:ws.map(w=>w.id),i:0,playing:true,run:0,gap:'normal',thTimes:1,shuffle:false,loop:true,phase:'',timer:null,audio:null,label:typeof levelName==='function'&&wordDeck==='general'?levelName():wordDeck==='phrase'?'フレーズ':'口語・スラング'};
+ stopListen(true);loadVoices();if(typeof senseExamplesStatus!=='undefined'&&senseExamplesStatus==='idle'&&typeof loadSenseExamples==='function')loadSenseExamples();
+ listenS={ids:ws.map(w=>w.id),order:ws.map(w=>w.id),i:0,playing:true,run:0,gap:'normal',thTimes:1,withEx:false,shuffle:false,loop:true,phase:'',timer:null,audio:null,label:typeof levelName==='function'&&wordDeck==='general'?levelName():wordDeck==='phrase'?'フレーズ':'口語・スラング'};
  try{const a=new Audio(listenSilence());a.loop=true;a.volume=0.01;a.play().catch(()=>{});listenS.audio=a}catch{}
  listenMedia();listenDraw();listenLoop()}
+function listenExample(w){const m=w&&w.meanings[0];return m&&typeof senseExamples!=='undefined'&&senseExamples?senseExamples[w.id+'#'+m.sourceSense]||null:null}
 function listenWord(){return listenS&&bankMap.get(listenS.ids[listenS.i])}
 async function listenLoop(){const s=listenS;if(!s)return;const run=++s.run;
  while(listenS===s&&s.playing&&run===s.run){const w=listenWord();if(!w)break;listenDraw();listenMedia();
   for(let k=0;k<s.thTimes;k++){s.phase='th';listenDraw();await listenSay(w.speechText||(typeof speechText==='function'?speechText(w.th,w.ro):w.th),'th-TH');if(run!==s.run||!s.playing)return;if(k<s.thTimes-1)await listenWait(LISTEN_GAPS[s.gap][0])}
   if(run!==s.run||!s.playing)return;await listenWait(LISTEN_GAPS[s.gap][0]);if(run!==s.run||!s.playing)return;
   s.phase='ja';listenDraw();if(listenVoice(/^ja/i))await listenSay(listenJa(w.meanings[0]),'ja-JP');else await listenWait(1200);
+  // Optional: the example sentence of the same sense, Thai then its Japanese translation.
+  const ex=s.withEx&&listenExample(w);
+  if(ex){if(run!==s.run||!s.playing)return;await listenWait(LISTEN_GAPS[s.gap][0]);if(run!==s.run||!s.playing)return;s.phase='ex-th';listenDraw();await listenSay(typeof speechText==='function'?speechText(ex.th,ex.ro):ex.th,'th-TH');if(run!==s.run||!s.playing)return;await listenWait(LISTEN_GAPS[s.gap][0]);if(run!==s.run||!s.playing)return;s.phase='ex-ja';listenDraw();if(listenVoice(/^ja/i)&&ex.ja)await listenSay(ex.ja,'ja-JP');else await listenWait(1500)}
   if(run!==s.run||!s.playing)return;s.phase='';await listenWait(LISTEN_GAPS[s.gap][1]);if(run!==s.run||!s.playing)return;
   if(s.i<s.ids.length-1)s.i++;else if(s.loop)s.i=0;else{s.playing=false;listenDraw();return}}}
 function listenToggle(){const s=listenS;if(!s)return;s.playing=!s.playing;if(s.playing){s.audio&&s.audio.play().catch(()=>{});listenLoop()}else{s.run++;clearTimeout(s.timer);speechSynthesis.cancel();s.phase=''}listenDraw();listenMedia()}
@@ -44,10 +48,10 @@ function listenMedia(){if(!('mediaSession'in navigator)||!listenS)return;const w
  const h={play:()=>{if(!listenS.playing)listenToggle()},pause:()=>{if(listenS.playing)listenToggle()},nexttrack:()=>listenStep(1),previoustrack:()=>listenStep(-1),stop:()=>stopListen()};
  for(const [a,f] of Object.entries(h))try{navigator.mediaSession.setActionHandler(a,f)}catch{}}
 function listenDraw(){const s=listenS;if(!s)return;let el=document.getElementById('listen-player');if(!el){el=document.createElement('div');el.id='listen-player';el.setAttribute('role','dialog');el.setAttribute('aria-label','聞き流し');document.body.appendChild(el);document.body.classList.add('listen-open')}
- const w=listenWord(),m=w.meanings[0],noJa=!listenVoice(/^ja/i),opt=(k,v,t)=>`<button type="button" class="ls-opt ${s[k]===v?'on':''}" aria-pressed="${s[k]===v}" onclick="listenSet('${k}',${JSON.stringify(v)})">${t}</button>`;
+ const w=listenWord(),m=w.meanings[0],ex=listenExample(w),noJa=!listenVoice(/^ja/i),opt=(k,v,t)=>`<button type="button" class="ls-opt ${s[k]===v?'on':''}" aria-pressed="${s[k]===v}" onclick="listenSet('${k}',${JSON.stringify(v)})">${t}</button>`;
  el.innerHTML=`<div class="ls-top"><button type="button" class="textbtn" onclick="stopListen()">← 終了する</button><span>${esc(s.label)} · ${s.i+1} / ${s.ids.length}</span></div>
  <div class="ls-track"><div style="width:${(s.i+1)/s.ids.length*100}%"></div></div>
- <section class="ls-card" aria-live="polite"><div class="ls-th ${s.phase==='th'?'is-on':''}" lang="th">${esc(w.th)}</div><div class="ls-ro">${toneRo(w.ro)}</div><div class="ls-ja ${s.phase==='ja'?'is-on':''}">${esc(m.ja)}</div></section>
+ <section class="ls-card" aria-live="polite"><div class="ls-th ${s.phase==='th'?'is-on':''}" lang="th">${esc(w.th)}</div><div class="ls-ro">${toneRo(w.ro)}</div><div class="ls-ja ${s.phase==='ja'?'is-on':''}">${esc(m.ja)}</div>${s.withEx&&ex?`<div class="ls-ex"><p class="ls-ex-th ${s.phase==='ex-th'?'is-on':''}" lang="th">${esc(ex.th)}</p><p class="ls-ex-ro" lang="th-Latn">${esc(ex.ro||'')}</p><p class="ls-ex-ja ${s.phase==='ex-ja'?'is-on':''}">${esc(ex.ja||'')}</p></div>`:''}</section>
  <div class="ls-ctrl"><button type="button" class="ls-btn" onclick="listenStep(-1)" aria-label="前の語">◀◀</button><button type="button" class="ls-btn ls-main" onclick="listenToggle()" aria-label="${s.playing?'一時停止':'再生'}">${s.playing?'❚❚':'▶'}</button><button type="button" class="ls-btn" onclick="listenStep(1)" aria-label="次の語">▶▶</button></div>
- <div class="ls-opts"><div><span>間隔</span>${opt('gap','short','短い')}${opt('gap','normal','ふつう')}${opt('gap','long','長い')}</div><div><span>タイ語</span>${opt('thTimes',1,'1回')}${opt('thTimes',2,'2回')}</div><div><span>順番</span>${opt('shuffle',false,'一覧の順')}${opt('shuffle',true,'ランダム')}</div><div><span>最後まで来たら</span>${opt('loop',true,'最初から')}${opt('loop',false,'止める')}</div></div>
+ <div class="ls-opts"><div><span>間隔</span>${opt('gap','short','短い')}${opt('gap','normal','ふつう')}${opt('gap','long','長い')}</div><div><span>タイ語</span>${opt('thTimes',1,'1回')}${opt('thTimes',2,'2回')}</div><div><span>用例</span>${opt('withEx',false,'読まない')}${opt('withEx',true,'読む')}</div><div><span>順番</span>${opt('shuffle',false,'一覧の順')}${opt('shuffle',true,'ランダム')}</div><div><span>最後まで来たら</span>${opt('loop',true,'最初から')}${opt('loop',false,'止める')}</div></div>
  <p class="ls-note">${noJa?'この端末に日本語の音声が見つからないため、日本語は画面にだけ表示します。':''}速さは「設定」の再生の速さに合わせます。画面を消しても続くかは端末によります（Androidの Chrome はたいてい続き、iPhone の Safari は止まることがあります）。学習記録は変わりません。</p>`}
