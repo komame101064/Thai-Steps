@@ -46,5 +46,6 @@ const rows=html=>html.split('<article class="w-row w-row2">').slice(1);
   assert.equal(read('ไหม（ใช่）'),'mǎi（châi）','a different bracket stays')}
  // 聞き取り: only the real audio button, no decorative speaker beside it.
  {const ids=['กิน','ช้าง','ร้อน','เพื่อน','ทำงาน'].map(th=>by(th).id);t.setQuiz('listen');t.startWords('quiz',ids);const html=t.wordSessionView();assert(!html.includes('w-listen-mark'),'no listen mark');assert.equal((html.match(/class="w-audio is-icon"/g)||[]).length,1,'one audio button');t.exitWordSession();t.setQuiz('th-ja')}
- console.log(`PASS: layout — rows keep chips + English on one line and ＋N on the Japanese line; ${capped} relation groups capped at 6 (rest under もっと見る), ${sharedOnce} shared sense tags printed once; one breakdown hint per word page; lesson notes 7/9/42 without a repeated reading; no decorative speaker in 聞き取り.`);
+ assert(/p,li,[^{]*\{text-wrap:pretty\}/.test(fs.readFileSync('dist/theme.css','utf8')),'running text avoids a one-character last line (text-wrap:pretty)');
+console.log(`PASS: layout — rows keep chips + English on one line and ＋N on the Japanese line; ${capped} relation groups capped at 6 (rest under もっと見る), ${sharedOnce} shared sense tags printed once; one breakdown hint per word page; lesson notes 7/9/42 without a repeated reading; no decorative speaker in 聞き取り.`);
 })().catch(e=>{console.error(e);process.exit(1)});
