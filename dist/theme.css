@@ -335,3 +335,5 @@ body.listen-open{overflow:hidden}
 #listen-player .ls-ex-ro{font-size:14px;font-weight:700;color:var(--t-green)}
 #listen-player .ls-ex-ja{font-size:14px;color:var(--t-text);margin-top:2px}
 #listen-player .ls-ex-th.is-on,#listen-player .ls-ex-ja.is-on{color:var(--t-green);font-weight:700}
+#listen-player .ls-card{position:relative}
+#listen-player .ls-fav{position:absolute;top:8px;right:8px;width:40px;height:40px}
