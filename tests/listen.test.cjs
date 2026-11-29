@@ -9,6 +9,9 @@ assert(!/['"]。['"]/.test(src),'no utterance of a bare 。');
 c.voices=[{lang:'th-TH'},{lang:'ja-JP'}];c.loadVoices=()=>{};c.senseExamples={'tl-x#s1':{th:'ไปไหน',ro:'pai nǎi',ja:'どこ行くの'}};
 c.t.setS({thTimes:1,withEx:true});{const ps=listenParts({id:'tl-x',th:'ไป',ro:'pai',meanings:[{ja:'行く',sourceSense:'s1'}]});
  assert.deepEqual(ps.map(p=>p.phase),['th','ja','ex-th','ex-ja','ex-th'],'word Thai, Japanese, then example Thai, Japanese, Thai');assert(ps.every(p=>p.text&&p.text!=='。'))}
+// Option buttons: a string value must not be written in double quotes inside the double-quoted onclick (間隔 buttons did nothing).
+assert(!/onclick="listenSet\('\$\{k\}',\$\{JSON\.stringify/.test(src),'option values are quoted safely in onclick');
+assert(/#listen-player>\*\{flex-shrink:0\}/.test(fs.readFileSync('dist/theme.css','utf8')),'player parts keep their height (the card does not shrink and spill)');
 // Japanese is spoken from kana (device voices read an isolated 私 as 「し」).
 vm.runInContext(fs.readFileSync('dist/listen-speech.js','utf8').replace('const LISTEN_SPEECH','var LISTEN_SPEECH'),c);assert.equal(c.LISTEN_SPEECH['tl-00023'],'なに');assert.equal(listenJaSpoken({id:'tl-00023',meanings:[{ja:'何'}]}),'なに');
 {const B=JSON.parse(fs.readFileSync('dist/word-bank.json','utf8'));const me=B.find(w=>w.th==='ผม');assert(/^わたし/.test(c.LISTEN_SPEECH[me.id]),'ผม 私 → わたし: '+c.LISTEN_SPEECH[me.id])}
