@@ -342,3 +342,5 @@ body.listen-open{overflow:hidden}
 @media(max-width:520px){#listen-player{gap:10px}#listen-player .ls-card{padding:20px 14px 16px;min-height:0}#listen-player .ls-th{font-size:30px;padding:0 30px}#listen-player .ls-ro{font-size:19px}#listen-player .ls-ja{font-size:16px}#listen-player .ls-ex-th{font-size:15px}#listen-player .ls-ex-ro{font-size:13px}#listen-player .ls-ex-ja{font-size:13px}
  #listen-player .ls-btn{width:50px;height:50px}#listen-player .ls-btn.ls-main{width:64px;height:64px}#listen-player .ls-opts{gap:6px;padding:10px 12px}#listen-player .ls-opts span{min-width:6.5em;font-size:12px}#listen-player .ls-opt{min-height:34px;padding:0 10px;font-size:12px}#listen-player .ls-note{font-size:11px}}
 #listen-player .ls-fav{position:absolute;top:8px;right:8px;width:40px;height:40px}
+/* No one-character last line (「ま／す」): browsers that support it balance the last lines of running text (owner request 2026-11-29). */
+p,li,dd,dt,blockquote,figcaption,summary,td,th,h1,h2,h3,h4,h5,.lesson-copy,.w-row-meaning,.w-example-ja{text-wrap:pretty}
