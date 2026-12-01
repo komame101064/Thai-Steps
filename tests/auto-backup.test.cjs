@@ -10,4 +10,7 @@ assert(/kind==='before'&&prev&&JSON\.stringify\(prev\.data\)===json/.test(src),'
 const html=fs.readFileSync('dist/index.html','utf8');assert(html.indexOf('auto-backup.js?v=')>html.indexOf('app.js?v='),'loaded after app.js');
 const app=fs.readFileSync('dist/app.js','utf8');assert(app.includes('id="auto-backups"')&&app.includes('fillAutoBackups'),'listed in 設定');
 assert(app.includes('function exportData(')&&app.includes('function importData('),'file export/import kept');
-console.log('PASS: auto backup — daily copy in IndexedDB ('+t.AUTO_BACKUP_KEEP+' days + '+t.AUTO_BACKUP_BEFORE+' pre-change copies), before resets/imports, restore through importData, listed in 設定');
+// Daily automatic file export (2026-12-01): started by the first tap of the day (browsers need a user action), on by default.
+assert(/document\.addEventListener\(ev,autoExportOnTap,true\)/.test(src)&&/exportData\(\);toast\(/.test(src),'the first tap of the day exports the file');
+assert(/AUTO_EXPORT_OFF\)!=='1'/.test(src),'on unless turned off');assert(app.includes('autoExportSet(this.checked)'),'switch in 設定');
+console.log('PASS: auto backup — daily file export on the first tap (switch in 設定); daily copy in IndexedDB ('+t.AUTO_BACKUP_KEEP+' days + '+t.AUTO_BACKUP_BEFORE+' pre-change copies), before resets/imports, restore through importData, listed in 設定');
