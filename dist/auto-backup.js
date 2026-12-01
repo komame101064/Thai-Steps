@@ -1,8 +1,19 @@
-// Daily automatic backup (owner request 2026-11-30): once a day, when the app is opened or put away, a copy of the
+// Daily automatic file export (owner request 2026-12-01: 「自動バックアップは、書き出しのことです」): once a day the same
+// file as 「データを書き出す」 is saved on its own. Browsers only allow a download from a user action, so it is started by the
+// first tap (or key press) of the day. On by default; 設定 can turn it off.
+const AUTO_EXPORT_DAY='thai-steps-autoexport-day',AUTO_EXPORT_OFF='thai-steps-autoexport-off';
+function autoExportOn(){try{return localStorage.getItem(AUTO_EXPORT_OFF)!=='1'}catch(e){return false}}
+function autoExportLast(){try{return localStorage.getItem(AUTO_EXPORT_DAY)||''}catch(e){return ''}}
+function autoExportSet(on){try{if(on)localStorage.removeItem(AUTO_EXPORT_OFF);else localStorage.setItem(AUTO_EXPORT_OFF,'1')}catch(e){}toast(on?'毎日1回、自動で書き出します。':'自動の書き出しをオフにしました。')}
+function autoExportDue(){return autoExportOn()&&autoExportLast()!==autoBackupDay()&&typeof hasProgress==='function'&&hasProgress()&&typeof exportData==='function'}
+function autoExportOnTap(){if(!autoExportDue())return;try{localStorage.setItem(AUTO_EXPORT_DAY,autoBackupDay())}catch(e){return}
+ // Same file and checks as the button; exportData also resets the 14-day reminder.
+ exportData();toast('今日の学習記録を自動で書き出しました（設定でオフにできます）。')}
+// In-browser daily copies (2026-11-30): once a day, when the app is opened or put away, a copy of the
 // learning records (grammar, words, script — the same data as 「データを書き出す」) is kept in this browser's IndexedDB,
 // apart from the localStorage the app writes to. The last AUTO_BACKUP_KEEP days are kept, plus copies taken just before
 // a reset, an import or a restore. 設定 lists them and can put one back (through importData, so the same checks apply) or save it as
-// a file. Browsers do not let a page save files on its own, so a copy outside the browser still needs 「ファイルに保存」.
+// a file.
 const AUTO_BACKUP_DB='thai-steps-backup',AUTO_BACKUP_STORE='daily',AUTO_BACKUP_KEEP=14,AUTO_BACKUP_BEFORE=5,AUTO_BACKUP_AT='thai-steps-autobackup-day';
 function autoBackupDay(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function autoBackupData(){return {app:KEY,version:1,state,words:wordState,script:typeof scriptState!=='undefined'?scriptState:undefined}}
@@ -44,6 +55,7 @@ async function autoBackupDownload(id){const b=await autoBackupGet(id).catch(()=>
 if(typeof window!=='undefined'&&typeof document!=='undefined'){
  for(const n of['resetData','resetWordData','importData','resetReviewWords'])autoBackupWrap(n);
  setTimeout(autoBackupTick,3000);
+ for(const ev of['click','keydown'])document.addEventListener(ev,autoExportOnTap,true);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')autoBackupTick()});
  // A tab left open past midnight takes the next day's copy too.
  setInterval(autoBackupTick,30*60*1000)}
